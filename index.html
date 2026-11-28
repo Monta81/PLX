@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PL Xàbia</title>
+<meta name="description" content="Herramientas internas de la Policía Local de Xàbia: control de material y uniformidad.">
+<meta name="theme-color" content="#13294B">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PL Xàbia">
+<style>
+  :root {
+    --navy: #13294B; --navy2: #1D3A66; --gold: #F4B400; --steel: #5B6B82;
+    --bg: #EEF1F5; --ink: #0F1B2D; --line: #D9DFE7;
+    --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { overscroll-behavior: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------- INICIO ---------- */
+  #inicio { min-height: 100%; display: flex; flex-direction: column; }
+  .cabecera { position: relative; color: #fff; padding: calc(var(--top) + 22px) 22px 26px;
+    background: var(--navy) url(portada.jpg) center/cover; }
+  .cabecera::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(19,41,75,.82) 0%, rgba(19,41,75,.93) 70%, var(--navy) 100%); }
+  .cabecera > * { position: relative; }
+  .marca { display: flex; align-items: center; gap: 14px; }
+  .escudo { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--gold);
+    background: var(--navy) url(icon-192.png) center/118% no-repeat; flex: none; }
+  .marca h1 { margin: 0; font-size: 21px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.15; }
+  .marca p { margin: 3px 0 0; color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .saludo { margin: 20px 0 0; font-size: 14px; color: #C9D3E3; }
+
+  main { flex: 1; padding: 18px 16px 8px; max-width: 560px; width: 100%; margin: -14px auto 0; position: relative; }
+  .tarjeta { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(15,27,45,.06), 0 6px 18px rgba(15,27,45,.06); transition: transform .12s; }
+  .tarjeta:active { transform: scale(.98); }
+  .tarjeta[aria-disabled="true"] { opacity: .55; }
+  .ico { width: 54px; height: 54px; border-radius: 12px; background: var(--navy); display: grid; place-items: center; flex: none; }
+  .ico svg { width: 28px; height: 28px; stroke: var(--gold); }
+  .tarjeta .t { display: block; font-size: 17px; font-weight: 800; letter-spacing: .02em; }
+  .tarjeta .d { display: block; margin-top: 4px; font-size: 13px; color: var(--steel); line-height: 1.35; }
+  .tarjeta .flecha { margin-left: auto; color: #A5B0C0; flex: none; }
+  .chip { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
+  .chip.personal { background: #FFF4D1; color: #8A6200; }
+  .chip.pronto { background: #E7EBF1; color: var(--steel); }
+
+  .aviso { border-radius: 12px; padding: 14px 16px; margin: 6px 0 12px; font-size: 14px; line-height: 1.45; }
+  .aviso.instalar { background: var(--navy); color: #fff; display: none; }
+  .aviso.instalar b { color: var(--gold); }
+  .aviso.instalar .fila { display: flex; align-items: center; gap: 12px; }
+  .boton-oro { background: var(--gold); color: var(--navy); font-weight: 800; border-radius: 10px; padding: 10px 16px; white-space: nowrap; }
+  .aviso.offline { background: #FBE9E8; color: #8E1F1B; display: none; }
+  .pie { text-align: center; padding: 10px 16px calc(var(--bottom) + 18px); }
+  .pie button { color: var(--steel); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+  .pie small { display: block; color: #9AA6B6; font-size: 11px; margin-top: 4px; }
+
+  /* ---------- VISTA DE UNA HERRAMIENTA ---------- */
+  .vista { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; z-index: 5; }
+  .vista.activa { display: flex; }
+  .barra { background: var(--navy); color: #fff; padding: var(--top) 6px 0; display: flex; align-items: center; min-height: calc(var(--top) + 48px); flex: none; }
+  .barra .volver { display: flex; align-items: center; gap: 2px; padding: 10px 10px; font-weight: 600; font-size: 15px; }
+  .barra .titulo { flex: 1; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra .accion { padding: 10px 12px; }
+  .marco { position: relative; flex: 1; }
+  .marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  .cargando { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: var(--bg); color: var(--steel); font-size: 14px; text-align: center; padding: 24px; }
+  .cargando .escudo { width: 76px; height: 76px; animation: latido 1.6s ease-in-out infinite; }
+  @keyframes latido { 50% { transform: scale(.92); opacity: .75; } }
+  .cargando .lento { display: none; max-width: 300px; line-height: 1.45; }
+  .cargando .lento a { color: var(--navy); font-weight: 700; }
+
+  /* ---------- DIÁLOGOS ---------- */
+  .velo { position: fixed; inset: 0; background: rgba(10,20,36,.55); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .velo.abierto { display: flex; }
+  .hoja { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 20px 18px calc(var(--bottom) + 18px); max-height: 88%; overflow: auto; }
+  .hoja h3 { margin: 0 0 6px; font-size: 18px; }
+  .hoja p { margin: 0 0 14px; font-size: 14px; color: var(--steel); line-height: 1.45; }
+  .hoja label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+  .hoja input { width: 100%; font: inherit; font-size: 14px; padding: 11px 12px; border: 1px solid #C3CCD8; border-radius: 10px; outline: none; }
+  .hoja input:focus { border-color: var(--navy); }
+  .hoja .error { color: #B3261E; font-size: 13px; margin-top: 6px; display: none; }
+  .hoja .botones { display: flex; gap: 10px; margin-top: 18px; }
+  .hoja .botones button { flex: 1; padding: 12px; border-radius: 10px; font-weight: 700; }
+  .primario { background: var(--navy); color: #fff !important; }
+  .secundario { background: #E7EBF1; }
+  .pasos { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+  .pasos svg { width: 18px; height: 18px; vertical-align: -3px; stroke: var(--navy); }
+</style>
+</head>
+<body>
+
+<section id="inicio">
+  <header class="cabecera">
+    <div class="marca">
+      <div class="escudo" role="img" aria-label="Escudo de la Policía Local de Xàbia"></div>
+      <div><h1>Policía Local<br>de Xàbia</h1><p>Herramientas del servicio</p></div>
+    </div>
+    <p class="saludo" id="saludo">Elige qué quieres hacer.</p>
+  </header>
+
+  <main>
+    <div class="aviso offline" id="avisoOffline">Sin conexión. Las herramientas necesitan internet para guardar los datos.</div>
+
+    <div id="tarjetas"></div>
+
+    <div class="aviso instalar" id="avisoInstalar">
+      <div class="fila">
+        <div style="flex:1"><b>Instálala en tu móvil</b><br>Tendrás el escudo en la pantalla de inicio y se abrirá a pantalla completa.</div>
+        <button class="boton-oro" id="btnInstalar">Instalar</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <button id="btnAjustes">Enlaces personales (inspección)</button>
+    <small>Uso interno · Policía Local de Xàbia</small>
+  </footer>
+</section>
+
+<div class="velo" id="veloAjustes" role="dialog" aria-modal="true" aria-labelledby="tAjustes">
+  <div class="hoja">
+    <h3 id="tAjustes">Enlaces personales</h3>
+    <p>Solo si tienes un enlace propio (por ejemplo, el de inspector). Se guarda únicamente en este móvil y no se envía a nadie. Déjalo en blanco para usar el enlace general.</p>
+    <div id="camposAjustes"></div>
+    <div class="error" id="errorAjustes">El enlace debe empezar por https://script.google.com/macros/s/</div>
+    <div class="botones">
+      <button class="secundario" id="btnCancelar">Cancelar</button>
+      <button class="primario" id="btnGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="velo" id="veloIos" role="dialog" aria-modal="true" aria-labelledby="tIos">
+  <div class="hoja">
+    <h3 id="tIos">Instalar en iPhone</h3>
+    <ol class="pasos">
+      <li>Abre esta página en <b>Safari</b>.</li>
+      <li>Pulsa <b>Compartir</b> <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> abajo.</li>
+      <li>Elige <b>Añadir a pantalla de inicio</b>.</li>
+      <li>Pulsa <b>Añadir</b>. Ya tienes el escudo en tu pantalla.</li>
+    </ol>
+    <div class="botones"><button class="primario" id="btnIosOk">Entendido</button></div>
+  </div>
+</div>
+
+<script>
+/* ===================== CONFIGURACIÓN =====================
+   Enlaces generales de cada herramienta (los mismos que se pasan por WhatsApp).
+   Si un enlace está vacío, la tarjeta aparece como «Próximamente». */
+var HERRAMIENTAS = [
+  {
+    id: "material",
+    nombre: "Control de material",
+    texto: "Revista del material de los vehículos patrulla",
+    url: "https://script.google.com/macros/s/AKfycbw_i-R69da7_oPg-v2HN0keplPEYamzRUcj5ibvKGeSA4LIurb8Jgu0xRW7KtB4GBEv/exec",
+    icono: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>'
+  },
+  {
+    id: "uniformidad",
+    nombre: "Uniformidad",
+    texto: "Solicitud de prendas y registro de entregas",
+    url: "",
+    icono: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'
+  }
+];
+var PREFIJO = "https://script.google.com/macros/s/";
+/* ========================================================= */
+
+var $ = function (id) { return document.getElementById(id); };
+var almacen = {
+  leer: function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  guardar: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+var personales = almacen.leer("plx_enlaces_personales") || {};
+var vistas = {};
+
+function urlDe(h) { return personales[h.id] || h.url; }
+
+/* --- saludo según la hora --- */
+(function () {
+  var h = new Date().getHours();
+  $("saludo").textContent = (h < 7 ? "Buenas noches" : h < 14 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches") + ". Elige qué quieres hacer.";
+})();
+
+/* --- tarjetas de inicio --- */
+function pintarTarjetas() {
+  var cont = $("tarjetas"); cont.innerHTML = "";
+  HERRAMIENTAS.forEach(function (h) {
+    var lista = !!urlDe(h);
+    var b = document.createElement("button");
+    b.className = "tarjeta";
+    b.setAttribute("aria-disabled", lista ? "false" : "true");
+    b.innerHTML =
+      '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + h.icono + '</svg></span>' +
+      '<span><span class="t">' + h.nombre +
+        (personales[h.id] ? '<span class="chip personal">Personal</span>' : '') +
+        (!lista ? '<span class="chip pronto">Próximamente</span>' : '') +
+      '</span><span class="d">' + h.texto + '</span></span>' +
+      (lista ? '<svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>' : '');
+    b.onclick = function () { if (lista) abrir(h); };
+    cont.appendChild(b);
+  });
+}
+
+/* --- abrir una herramienta dentro de la app --- */
+function abrir(h, sinHistorial) {
+  var v = vistas[h.id];
+  var url = urlDe(h);
+  if (!v || v.url !== url) {
+    if (v) v.el.remove();
+    v = crearVista(h, url);
+    vistas[h.id] = v;
+  }
+  Object.keys(vistas).forEach(function (k) { vistas[k].el.classList.toggle("activa", k === h.id); });
+  document.title = h.nombre + " · PL Xàbia";
+  if (!sinHistorial) history.pushState({ vista: h.id }, "", "#" + h.id);
+}
+
+function crearVista(h, url) {
+  var el = document.createElement("section");
+  el.className = "vista";
+  el.innerHTML =
+    '<div class="barra">' +
+      '<button class="volver" aria-label="Volver al inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Inicio</button>' +
+      '<div class="titulo"></div>' +
+      '<button class="accion" aria-label="Recargar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>' +
+    '</div>' +
+    '<div class="marco">' +
+      '<div class="cargando"><div class="escudo"></div><div>Cargando ' + h.nombre.toLowerCase() + '…</div>' +
+        '<div class="lento">Está tardando más de lo normal. Comprueba la cobertura o <a target="_blank" rel="noopener">ábrelo en el navegador</a>.</div></div>' +
+    '</div>';
+  el.querySelector(".titulo").textContent = h.nombre;
+  el.querySelector(".lento a").href = url;
+  document.body.appendChild(el);
+
+  var marco = el.querySelector(".marco"), carga = el.querySelector(".cargando"), lento = el.querySelector(".lento");
+  var temporizador;
+  function cargar() {
+    var viejo = marco.querySelector("iframe"); if (viejo) viejo.remove();
+    carga.style.display = "flex"; lento.style.display = "none";
+    var f = document.createElement("iframe");
+    f.title = h.nombre;
+    f.allow = "clipboard-write; fullscreen";
+    f.referrerPolicy = "no-referrer";
+    f.onload = function () { clearTimeout(temporizador); setTimeout(function () { carga.style.display = "none"; }, 250); };
+    f.src = url;
+    marco.appendChild(f);
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () { lento.style.display = "block"; }, 15000);
+  }
+  el.querySelector(".volver").onclick = function () { history.state && history.state.vista ? history.back() : cerrarVistas(); };
+  el.querySelector(".accion").onclick = cargar;
+  cargar();
+  return { el: el, url: url };
+}
+
+function cerrarVistas() {
+  Object.keys(vistas).forEach(function (k) { vistas[k].el.classList.remove("activa"); });
+  document.title = "PL Xàbia";
+}
+
+/* El botón «atrás» del móvil vuelve al inicio en lugar de cerrar la app */
+window.addEventListener("popstate", function (e) {
+  var id = e.state && e.state.vista;
+  var h = HERRAMIENTAS.filter(function (x) { return x.id === id; })[0];
+  if (h && urlDe(h)) abrir(h, true); else cerrarVistas();
+});
+
+/* --- enlaces personales --- */
+function abrirAjustes() {
+  var c = $("camposAjustes"); c.innerHTML = "";
+  HERRAMIENTAS.forEach(function (h) {
+    c.insertAdjacentHTML("beforeend",
+      '<label for="p_' + h.id + '">' + h.nombre + '</label>' +
+      '<input id="p_' + h.id + '" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enlace general">');
+    $("p_" + h.id).value = personales[h.id] || "";
+  });
+  $("errorAjustes").style.display = "none";
+  $("veloAjustes").classList.add("abierto");
+}
+$("btnAjustes").onclick = abrirAjustes;
+$("btnCancelar").onclick = function () { $("veloAjustes").classList.remove("abierto"); };
+$("btnGuardar").onclick = function () {
+  var nuevo = {}, mal = false;
+  HERRAMIENTAS.forEach(function (h) {
+    var v = $("p_" + h.id).value.trim();
+    if (!v) return;
+    if (v.indexOf(PREFIJO) !== 0) { mal = true; return; }
+    nuevo[h.id] = v;
+  });
+  if (mal) { $("errorAjustes").style.display = "block"; return; }
+  personales = nuevo;
+  almacen.guardar("plx_enlaces_personales", personales);
+  $("veloAjustes").classList.remove("abierto");
+  pintarTarjetas();
+};
+
+/* --- instalación --- */
+var esIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+var peticionInstalar = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault(); peticionInstalar = e;
+  if (!instalada) $("avisoInstalar").style.display = "block";
+});
+window.addEventListener("appinstalled", function () { $("avisoInstalar").style.display = "none"; });
+if (esIos && !instalada) $("avisoInstalar").style.display = "block";
+$("btnInstalar").onclick = function () {
+  if (peticionInstalar) {
+    peticionInstalar.prompt();
+    peticionInstalar.userChoice.then(function () { peticionInstalar = null; $("avisoInstalar").style.display = "none"; });
+  } else if (esIos) {
+    $("veloIos").classList.add("abierto");
+  }
+};
+$("btnIosOk").onclick = function () { $("veloIos").classList.remove("abierto"); };
+document.querySelectorAll(".velo").forEach(function (v) {
+  v.addEventListener("click", function (e) { if (e.target === v) v.classList.remove("abierto"); });
+});
+
+/* --- conexión --- */
+function estadoRed() { $("avisoOffline").style.display = navigator.onLine ? "none" : "block"; }
+window.addEventListener("online", estadoRed); window.addEventListener("offline", estadoRed); estadoRed();
+
+/* --- arranque --- */
+pintarTarjetas();
+(function () {
+  var id = location.hash.slice(1);
+  var h = HERRAMIENTAS.filter(function (x) { return x.id === id; })[0];
+  history.replaceState({}, "", location.pathname + location.search);
+  if (h && urlDe(h)) abrir(h);
+})();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
